@@ -1,1 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project 3.4: Production-Style Web Tier on AWS | Gondal Digital Agency</title>
+<style>
+:root{--bg:#fff;--surface:#F4F6FA;--ink:#0A1F44;--muted:#4A5B7A;--gold:#B8923A;--line:#D9DFEA;--navy:#0A1F44;--onnavy:#F5F1E6;--term:#07152F}
+@media (prefers-color-scheme:dark){:root{--bg:#07152F;--surface:#0E2750;--ink:#F2EFE6;--muted:#A9B6CE;--gold:#D4B05A;--line:#22396A;--navy:#0E2750;--term:#04101F}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Segoe UI",system-ui,-apple-system,sans-serif}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.2;margin:0}
+a{color:var(--gold)}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+header.top{border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;gap:12px;flex-wrap:wrap}
+.brand{font-family:Georgia,serif;font-weight:700;letter-spacing:.02em}
+.brand span{color:var(--gold)}
+nav a{margin-left:16px;font-size:14px;color:var(--muted);text-decoration:none}
+nav a:hover{color:var(--gold)}
+.hero{background:var(--navy);color:var(--onnavy);padding:64px 0 48px}
+.hero h1{font-size:clamp(30px,5vw,48px);max-width:18em}
+.hero p.lead{max-width:40em;color:#C9D3E6;margin:16px 0 28px}
+.path{display:flex;align-items:center;gap:0;flex-wrap:wrap;margin:8px 0 28px}
+.node{border:1px solid #C9A961;padding:10px 16px;font-weight:600;font-size:14px;background:rgba(201,169,97,.08)}
+.arrow{width:28px;height:2px;background:#C9A961;position:relative}
+.arrow:after{content:"";position:absolute;right:-1px;top:-4px;border-left:7px solid #C9A961;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:#2A4478;border:1px solid #2A4478}
+.stats div{background:var(--navy);padding:14px 16px}
+.stats b{display:block;font:700 30px Georgia,serif;color:#D4B05A}
+.stats small{color:#C9D3E6}
+section{padding:48px 0;border-bottom:1px solid var(--line)}
+section h2{font-size:28px;margin-bottom:6px}
+section>.wrap>p.sub{color:var(--muted);margin:0 0 24px;max-width:46em}
+.term{background:var(--term);color:#D7E2F5;border-radius:6px;overflow:hidden;margin:16px 0;border:1px solid var(--line)}
+.term .bar{background:#13254A;padding:6px 12px;font-size:12px;color:#9FB1D3;display:flex;gap:6px;align-items:center}
+.term .bar i{width:9px;height:9px;border-radius:50%;background:#C9A961;display:inline-block;opacity:.7}
+.term pre{margin:0;padding:14px 16px;overflow-x:auto;font:13px/1.55 Consolas,Menlo,monospace;white-space:pre}
+.ok{color:#7BD88F}.gd{color:#D4B05A}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.box{background:var(--surface);padding:18px 20px;border-left:3px solid var(--gold)}
+.box h3{font-size:18px;margin-bottom:6px}
+.box p,.box li{color:var(--muted);font-size:15px;margin:4px 0}
+.box ul{padding-left:18px;margin:6px 0 0}
+ol.flow{margin:0;padding:0;list-style:none;border-left:2px solid var(--gold)}
+ol.flow li{padding:0 0 18px 20px;position:relative}
+ol.flow li:before{content:"";position:absolute;left:-7px;top:7px;width:12px;height:12px;background:var(--gold);border-radius:50%}
+ol.flow b{display:block}
+ol.flow span{color:var(--muted);font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:Georgia,serif;color:var(--gold)}
+.tablewrap{overflow-x:auto}
+details{border:1px solid var(--line);margin:10px 0;background:var(--surface)}
+summary{cursor:pointer;padding:12px 16px;font-weight:600}
+details .term{margin:0;border:0;border-radius:0}
+details p{padding:0 16px;color:var(--muted);font-size:15px}
+.links{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;padding:11px 20px;background:var(--gold);color:#07152F;font-weight:700;text-decoration:none}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--gold)}
+.svgbox{background:var(--surface);padding:12px;overflow-x:auto;border:1px solid var(--line)}
+.svgbox svg{min-width:640px;width:100%;height:auto}
+.svgbox text{fill:var(--ink);font:13px "Segoe UI",sans-serif}
+.svgbox .b{fill:var(--bg);stroke:var(--gold);stroke-width:1.5}
+.svgbox .z{fill:none;stroke:var(--muted);stroke-dasharray:5 4}
+.svgbox .l{stroke:var(--gold);stroke-width:1.6;fill:none}
+footer{background:var(--navy);color:var(--onnavy);padding:32px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer b{font-family:Georgia,serif;color:#D4B05A}
+@media (prefers-reduced-motion:no-preference){.hero .node{animation:in .6s ease both}.hero .node:nth-child(3){animation-delay:.15s}.hero .node:nth-child(5){animation-delay:.3s}.hero .node:nth-child(7){animation-delay:.45s}}
+@keyframes in{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
 
+<header class="top"><div class="wrap">
+  <div class="brand">Gondal <span>Digital Agency</span></div>
+  <nav aria-label="Sections"><a href="#architecture">Architecture</a><a href="#evidence">Evidence</a><a href="#scripts">Scripts</a><a href="#outcomes">Outcomes</a><a href="#links">Links</a></nav>
+</div></header>
+
+<!-- 1. Hero Visuals -->
+<div class="hero"><div class="wrap">
+  <h1>A load-balanced AWS web tier, built entirely as Terraform code</h1>
+  <p class="lead">Project 3.4 by Muhammad Sheraz Gondal. Two nginx servers in two Availability Zones behind an Application Load Balancer, deployed from modular Terraform with remote state, tested end to end and fully destroyed afterwards.</p>
+  <div class="path" role="img" aria-label="Request path: Internet to Application Load Balancer to Auto Scaling Group of two EC2 instances">
+    <div class="node">Internet</div><div class="arrow"></div>
+    <div class="node">Application Load Balancer</div><div class="arrow"></div>
+    <div class="node">EC2 in AZ 1</div><div class="arrow"></div>
+    <div class="node">EC2 in AZ 2</div>
+  </div>
+  <div class="stats">
+    <div><b>17</b><small>resources as code</small></div>
+    <div><b>2</b><small>Availability Zones</small></div>
+    <div><b>2</b><small>healthy instances</small></div>
+    <div><b>0</b><small>SSH ports open</small></div>
+  </div>
+</div></div>
+
+<!-- 2. Architecture Diagram -->
+<section id="architecture"><div class="wrap">
+  <h2>Architecture</h2>
+  <p class="sub">Traffic enters only through the load balancer. The instances accept port 80 from the load balancer's security group and nothing else.</p>
+  <div class="svgbox">
+  <svg viewBox="0 0 760 330" role="img" aria-label="VPC 10.0.0.0/16 with an Internet Gateway, an Application Load Balancer, and two public subnets each holding one EC2 instance in an Auto Scaling Group">
+    <rect class="z" x="150" y="10" width="600" height="310" rx="6"/><text x="162" y="30">VPC 10.0.0.0/16 (us-east-1)</text>
+    <rect class="b" x="10" y="140" width="110" height="50"/><text x="30" y="170">Internet</text>
+    <rect class="b" x="175" y="140" width="110" height="50"/><text x="188" y="162">Internet</text><text x="196" y="178">Gateway</text>
+    <rect class="b" x="335" y="140" width="130" height="50"/><text x="352" y="162">Application</text><text x="352" y="178">Load Balancer</text>
+    <rect class="z" x="520" y="45" width="215" height="105"/><text x="530" y="65">Public subnet 1 (AZ 1)</text>
+    <rect class="b" x="545" y="80" width="165" height="52"/><text x="565" y="102">EC2 t3.micro</text><text x="565" y="120">nginx, AL2023</text>
+    <rect class="z" x="520" y="180" width="215" height="105"/><text x="530" y="200">Public subnet 2 (AZ 2)</text>
+    <rect class="b" x="545" y="215" width="165" height="52"/><text x="565" y="237">EC2 t3.micro</text><text x="565" y="255">nginx, AL2023</text>
+    <path class="l" d="M120 165H175M285 165H335M465 165L500 165L500 106L545 106M500 165L500 241L545 241"/>
+    <text x="340" y="215">SG: 80 from internet</text><text x="340" y="232">App SG: 80 from ALB only</text>
+    <text x="340" y="262">Access via SSM, IMDSv2 required</text>
+  </svg>
+  </div>
+  <div class="cols" style="margin-top:20px">
+    <div class="box"><h3>network module</h3><ul><li>VPC, Internet Gateway</li><li>2 public subnets, 2 AZs</li><li>Public route table</li></ul></div>
+    <div class="box"><h3>app module</h3><ul><li>ALB, target group, listener</li><li>Launch template, Auto Scaling Group</li><li>Security groups, IAM role for SSM</li></ul></div>
+    <div class="box"><h3>Remote state</h3><ul><li>S3 bucket, versioned, AES256</li><li>Public access blocked</li><li>Native lock file (Terraform 1.10+)</li></ul></div>
+  </div>
+</div></section>
+
+<!-- 3. Terminal Screenshots -->
+<section id="terminals"><div class="wrap">
+  <h2>Terminal captures</h2>
+  <p class="sub">Output copied from the AWS CloudShell session while the project was built.</p>
+  <div class="term"><div class="bar"><i></i><i></i><i></i>&nbsp;remote state bucket check</div><pre>$ aws s3api get-bucket-versioning --bucket gda-tfstate-734702670621-us-east-1
+{ "Status": "Enabled" }
+$ aws s3api get-public-access-block --bucket gda-tfstate-734702670621-us-east-1
+{ "BlockPublicAcls": true, "IgnorePublicAcls": true,
+  "BlockPublicPolicy": true, "RestrictPublicBuckets": true }</pre></div>
+  <div class="term"><div class="bar"><i></i><i></i><i></i>&nbsp;terraform validate and plan</div><pre>dev $ terraform validate
+<span class="ok">Success! The configuration is valid.</span>
+dev $ terraform plan -out=tfplan
+<span class="gd">Plan: 17 to add, 0 to change, 0 to destroy.</span></pre></div>
+  <div class="term"><div class="bar"><i></i><i></i><i></i>&nbsp;Auto Scaling Group health</div><pre>-------------------------------------------------
+|           DescribeAutoScalingGroups           |
++----------------------+----------+-------------+
+|  i-04470379421fdc8bd |  Healthy |  InService  |
+|  i-0f74d057875b61390 |  Healthy |  InService  |
++----------------------+----------+-------------+</pre></div>
+  <div class="term"><div class="bar"><i></i><i></i><i></i>&nbsp;load balancing test</div><pre>dev $ for i in 1 2 3 4 5 6; do curl -s $URL; echo; done
+&lt;h1&gt;Gondal Digital Agency - Project 3.4&lt;/h1&gt;&lt;p&gt;Served by <span class="gd">i-04470379421fdc8bd</span>&lt;/p&gt;
+&lt;h1&gt;Gondal Digital Agency - Project 3.4&lt;/h1&gt;&lt;p&gt;Served by <span class="gd">i-04470379421fdc8bd</span>&lt;/p&gt;
+&lt;h1&gt;Gondal Digital Agency - Project 3.4&lt;/h1&gt;&lt;p&gt;Served by <span class="ok">i-0f74d057875b61390</span>&lt;/p&gt;
+&lt;h1&gt;Gondal Digital Agency - Project 3.4&lt;/h1&gt;&lt;p&gt;Served by <span class="ok">i-0f74d057875b61390</span>&lt;/p&gt;
+&lt;h1&gt;Gondal Digital Agency - Project 3.4&lt;/h1&gt;&lt;p&gt;Served by <span class="gd">i-04470379421fdc8bd</span>&lt;/p&gt;
+&lt;h1&gt;Gondal Digital Agency - Project 3.4&lt;/h1&gt;&lt;p&gt;Served by <span class="gd">i-04470379421fdc8bd</span>&lt;/p&gt;</pre></div>
+  <div class="term"><div class="bar"><i></i><i></i><i></i>&nbsp;teardown</div><pre>dev $ terraform destroy -auto-approve
+<span class="ok">Destroy complete! Resources: 17 destroyed.</span></pre></div>
+</div></section>
+
+<!-- 4. Technical Workflow -->
+<section id="workflow"><div class="wrap">
+  <h2>Technical workflow</h2>
+  <p class="sub">The order of work, from empty account to a clean teardown.</p>
+  <ol class="flow">
+    <li><b>Install Terraform 1.10.5 in CloudShell</b><span>Installed in the home folder so it survives between sessions.</span></li>
+    <li><b>Create the remote state bucket</b><span>Versioning on, AES256 encryption, all public access blocked.</span></li>
+    <li><b>Configure the S3 backend</b><span>Native state locking with use_lockfile, so no DynamoDB table is needed.</span></li>
+    <li><b>Write the network and app modules</b><span>One root environment (dev) calls both modules.</span></li>
+    <li><b>Validate, plan and apply</b><span>validate passed, plan showed 17 resources, apply created them.</span></li>
+    <li><b>Test and record evidence</b><span>Target health, then repeated requests through the load balancer.</span></li>
+    <li><b>Destroy and check for leftovers</b><span>17 resources destroyed, then a check for load balancers, instances and custom VPCs.</span></li>
+  </ol>
+</div></section>
+
+<!-- 5. Testing & Evidence -->
+<section id="evidence"><div class="wrap">
+  <h2>Testing and evidence</h2>
+  <p class="sub">Each claim on this page maps to a check that was actually run.</p>
+  <div class="tablewrap"><table>
+    <tr><th>Check</th><th>Result</th></tr>
+    <tr><td>terraform validate</td><td>Configuration is valid</td></tr>
+    <tr><td>terraform plan</td><td>17 to add, 0 to change, 0 to destroy</td></tr>
+    <tr><td>Auto Scaling Group health</td><td>2 of 2 instances Healthy / InService</td></tr>
+    <tr><td>Load balancing</td><td>6 requests served by 2 different instance IDs</td></tr>
+    <tr><td>terraform destroy</td><td>17 resources destroyed</td></tr>
+    <tr><td>Post-destroy cleanup check</td><td>No load balancers, no running instances, no custom VPCs (confirmed by the owner)</td></tr>
+  </table></div>
+</div></section>
+
+<!-- 6. Automation Scripts Breakdown -->
+<section id="scripts"><div class="wrap">
+  <h2>Automation scripts breakdown</h2>
+  <p class="sub">The four pieces of code that do the work. Open each to see the key lines.</p>
+  <details><summary>Backend: remote state with native locking</summary>
+    <p>State lives in S3, encrypted, with a lock file instead of a DynamoDB table.</p>
+    <div class="term"><pre>backend "s3" {
+  bucket       = "gda-tfstate-734702670621-us-east-1"
+  key          = "project-3.4/dev/terraform.tfstate"
+  region       = "us-east-1"
+  encrypt      = true
+  use_lockfile = true
+}</pre></div></details>
+  <details><summary>Network module: subnets across two AZs</summary>
+    <p>cidrsubnet carves two /24 subnets from the VPC range, one per Availability Zone.</p>
+    <div class="term"><pre>resource "aws_subnet" "public" {
+  count             = 2
+  vpc_id            = aws_vpc.this.id
+  cidr_block        = cidrsubnet(var.vpc_cidr, 8, count.index)
+  availability_zone = data.aws_availability_zones.az.names[count.index]
+}</pre></div></details>
+  <details><summary>App module: security groups chained to the ALB</summary>
+    <p>The instance group allows port 80 only from the load balancer's group, not from the internet.</p>
+    <div class="term"><pre>ingress {
+  from_port       = 80
+  to_port         = 80
+  protocol        = "tcp"
+  security_groups = [aws_security_group.alb.id]
+}</pre></div></details>
+  <details><summary>Launch template: IMDSv2 and nginx bootstrap</summary>
+    <p>Each instance installs nginx and writes its own instance ID into the page, which is what the load-balancing test reads.</p>
+    <div class="term"><pre>metadata_options {
+  http_tokens   = "required"   # IMDSv2 only
+  http_endpoint = "enabled"
+}
+# user_data: dnf install -y nginx, then write the instance ID
+# into index.html and enable the nginx service</pre></div></details>
+</div></section>
+
+<!-- 7. Project Outcomes & Metrics -->
+<section id="outcomes"><div class="wrap">
+  <h2>Outcomes and metrics</h2>
+  <p class="sub">What the project demonstrates, in numbers and in practice.</p>
+  <div class="cols">
+    <div class="box"><h3>Measured</h3><ul><li>17 resources created and destroyed from code</li><li>2 of 2 instances healthy</li><li>2 distinct servers answering through one URL</li><li>1 clean teardown</li></ul></div>
+    <div class="box"><h3>Security choices</h3><ul><li>No SSH, access through SSM</li><li>IMDSv2 required</li><li>Instances reachable only via the ALB</li><li>Encrypted, versioned, private state</li></ul></div>
+    <div class="box"><h3>Cost handling</h3><ul><li>No NAT Gateway, no database</li><li>Small t3.micro instances</li><li>Destroyed right after testing</li><li>Every resource tagged for cleanup</li></ul></div>
+  </div>
+  <h3 style="margin:28px 0 8px">Known limitations</h3>
+  <p style="color:var(--muted);max-width:46em">HTTP only, with no HTTPS certificate. Instances sit in public subnets to avoid NAT cost, and a production design would use private subnets. There is no database tier, no CloudWatch alarms and no scaling policy yet. This is a new design built to an infrastructure-as-code pattern, not a copy of an earlier deployment.</p>
+</div></section>
+
+<!-- 8. GitHub & Live Links -->
+<section id="links"><div class="wrap">
+  <h2>GitHub and live links</h2>
+  <p class="sub">The code is public. There is no live URL, because the environment was destroyed after testing to avoid AWS charges.</p>
+  <div class="links">
+    <a class="btn" href="https://github.com/sherazgondal5212/project-3.4-phase2-iac">View the repository</a>
+    <a class="btn alt" href="https://github.com/sherazgondal5212">GitHub profile</a>
+    <a class="btn alt" href="https://gondaldigitalagency.com">gondaldigitalagency.com</a>
+  </div>
+  <p style="color:var(--muted);font-size:14px;margin-top:14px">The repository link works once the project has been pushed to GitHub.</p>
+</div></section>
+
+<!-- 9. Gondal Digital Agency Branding -->
+<footer><div class="wrap">
+  <div><b>Gondal Digital Agency</b><br>Premium international cloud and digital engineering.<br>A reliable technology partner for international startups and businesses.</div>
+  <div>Muhammad Sheraz Gondal<br>Founder and CEO<br><a href="https://gondaldigitalagency.com">gondaldigitalagency.com</a></div>
+</div></footer>
+
+</body>
+</html>
